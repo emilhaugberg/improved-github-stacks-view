@@ -16,6 +16,18 @@ function after(name: string, el: Element | null | undefined): Spot | null {
   return { name, parent: el.parentNode, before: el.nextSibling };
 }
 
+/**
+ * First match that is rendered. During client-side navigation GitHub can keep
+ * the previous page in the DOM (hidden) next to the new one; the hidden copy
+ * must not win, or the panel ends up mounted somewhere invisible.
+ */
+function firstVisible(selector: string): Element | null {
+  for (const el of document.querySelectorAll(selector)) {
+    if (el.checkVisibility()) return el;
+  }
+  return null;
+}
+
 // Tried in order. Each targets a different layer, so one GitHub DOM change
 // is unlikely to break all of them.
 const STRATEGIES: (() => Spot | null)[] = [
@@ -23,18 +35,18 @@ const STRATEGIES: (() => Spot | null)[] = [
   () =>
     after(
       "pr-header-region",
-      document.querySelector('[data-telemetry-action="pull_requests.header.region"]'),
+      firstVisible('[data-telemetry-action="pull_requests.header.region"]'),
     ),
   // Same page, found via the tab bar instead.
   () =>
     after(
       "pr-tabs-page-header",
-      document
-        .querySelector('nav[aria-label="Pull request navigation"]')
-        ?.closest('[data-component="PageHeader"]'),
+      firstVisible('nav[aria-label="Pull request navigation"]')?.closest(
+        '[data-component="PageHeader"]',
+      ),
     ),
   // Older server-rendered PR page.
-  () => after("classic-header", document.querySelector("#partial-discussion-header")),
+  () => after("classic-header", firstVisible("#partial-discussion-header")),
 ];
 
 export function findMountPoint(): Spot | null {
@@ -89,6 +101,11 @@ export class Mounter {
     this.align();
   }
 
+  /** Safety net for the content script's poll: re-mount if the panel got lost. */
+  recheck(): void {
+    this.schedule();
+  }
+
   hide(): void {
     this.wanted = false;
     clearTimeout(this.warnTimer);
@@ -106,7 +123,9 @@ export class Mounter {
   private observe(): void {
     if (this.observer) return;
     this.observer = new MutationObserver(() => this.schedule());
-    this.observer.observe(document.body, { childList: true, subtree: true });
+    // Not document.body: Turbo navigations replace <body> with a new element,
+    // which would leave the observer watching a detached tree forever.
+    this.observer.observe(document.documentElement, { childList: true, subtree: true });
     // Re-align whenever the layout width changes (window resize, sidebar
     // toggles, late font/layout shifts after the first mount).
     let pending = false;
@@ -173,9 +192,14 @@ export class Mounter {
     this.host.style.marginRight = mr === null ? "" : `${mr}px`;
   }
 
-  /** Cheap check per mutation batch; real work at most once per frame. */
+  /** Mounted and actually rendered (not inside a hidden, outgoing page). */
+  private isShowing(): boolean {
+    return this.host.isConnected && this.host.checkVisibility();
+  }
+
+  /** Real work at most once per frame, however many mutations arrive. */
   private schedule(): void {
-    if (!this.wanted || this.scheduled || this.host.isConnected) return;
+    if (!this.wanted || this.scheduled) return;
     this.scheduled = true;
     requestAnimationFrame(() => {
       this.scheduled = false;
@@ -184,10 +208,13 @@ export class Mounter {
   }
 
   private ensure(): void {
-    if (!this.wanted || this.host.isConnected) return;
+    if (!this.wanted || this.isShowing()) return;
     const spot = findMountPoint();
     if (!spot) return; // the observer retries as the page renders
+    // Already there (and hidden for some other reason): don't churn.
+    if (spot.parent === this.host.parentNode && spot.before === this.host) return;
     try {
+      if (this.host.isConnected) console.debug(LOG, "panel was in a hidden page; moving it");
       spot.parent.insertBefore(this.host, spot.before);
       this.align();
       if (spot.name !== this.lastSpot) {

@@ -99,8 +99,12 @@ function watchNavigation(): void {
   nav?.addEventListener("navigatesuccess", onMaybeNavigated);
 
   const poll = setInterval(() => {
-    if (stopped) clearInterval(poll);
-    else onMaybeNavigated();
+    if (stopped) {
+      clearInterval(poll);
+      return;
+    }
+    onMaybeNavigated();
+    mounter.recheck();
   }, 1000);
 
   // Coming back to a tab: reload if the cache has expired (the background
