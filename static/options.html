@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Improved GitHub Stacks View: options</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        max-width: 640px;
+        margin: 32px auto;
+        padding: 0 16px;
+      }
+      h1 { font-size: 20px; }
+      label { display: block; font-weight: 600; margin: 16px 0 4px; }
+      input[type="password"], input[type="text"] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 6px 8px;
+        font: 13px ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .buttons { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+      button { padding: 5px 12px; font: inherit; cursor: pointer; }
+      #status { margin-top: 12px; min-height: 1.5em; }
+      .ok { color: #1a7f37; }
+      .err { color: #cf222e; }
+      @media (prefers-color-scheme: dark) {
+        .ok { color: #3fb950; }
+        .err { color: #f85149; }
+      }
+      ul { padding-left: 20px; }
+      code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .muted { opacity: 0.75; }
+    </style>
+  </head>
+  <body>
+    <h1>Improved GitHub Stacks View</h1>
+
+    <p>
+      Create a
+      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer"
+        >fine-grained personal access token</a
+      >:
+    </p>
+    <ul>
+      <li><b>Resource owner:</b> the organization that owns the repos (e.g. <code>your-org</code>).
+        The org may need to approve the token.</li>
+      <li><b>Repository access:</b> all repositories, or the ones you use stacks in.</li>
+      <li><b>Repository permissions, all read-only:</b> Pull requests, Commit statuses, Checks (if offered),
+        Contents, Metadata.</li>
+    </ul>
+    <p class="muted">
+      Contents: read is only used to check whether a PR is behind its base branch (needs rebase).
+      Without it the extension works, just without that warning.
+    </p>
+
+    <label for="token">Token</label>
+    <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" />
+    <div class="buttons">
+      <button id="save">Save</button>
+      <button id="test">Test token</button>
+      <button id="clear">Remove token</button>
+      <label class="muted" style="font-weight: normal; margin: 0">
+        <input id="show" type="checkbox" /> show
+      </label>
+    </div>
+    <div id="status" role="status"></div>
+
+    <p class="muted">
+      The token is stored only in this browser (<code>chrome.storage.local</code>) and used only by the
+      extension's background worker to call the GitHub API. Pages on github.com never see it.
+    </p>
+
+    <script src="options.js"></script>
+  </body>
+</html>

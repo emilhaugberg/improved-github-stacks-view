@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Improved GitHub Stacks View",
+  "version": "0.1.0",
+  "description": "One status overview for GitHub native stacked PRs.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://api.github.com/*"],
+  "background": { "service_worker": "background.js" },
+  "options_page": "options.html",
+  "action": { "default_title": "Stacks view options" },
+  "content_scripts": [
+    {
+      "matches": ["https://github.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

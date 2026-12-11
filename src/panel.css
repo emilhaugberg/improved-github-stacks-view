@@ -1,0 +1,326 @@
+/* Lives in a shadow root. GitHub's Primer CSS variables inherit through it,
+   so light/dark themes follow the page. Fallbacks are Primer light values. */
+
+:host {
+  display: block;
+  margin: 12px 0 16px;
+}
+
+.panel {
+  border: 1px solid var(--borderColor-default, #d1d9e0);
+  border-radius: 6px;
+  background: var(--bgColor-default, #ffffff);
+  color: var(--fgColor-default, #1f2328);
+  font-size: 14px;
+  line-height: 20px;
+  overflow: hidden;
+}
+
+/* ---- header ---- */
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 6px;
+  background: var(--bgColor-muted, #f6f8fa);
+}
+.panel:not(.collapsed) .head {
+  border-bottom: 1px solid var(--borderColor-default, #d1d9e0);
+}
+
+.icon-btn {
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: var(--fgColor-muted, #59636e);
+  cursor: pointer;
+  font: inherit;
+  line-height: 20px;
+  padding: 2px 6px;
+}
+.icon-btn:hover {
+  background: var(--bgColor-neutral-muted, rgba(129, 139, 152, 0.15));
+  color: var(--fgColor-default, #1f2328);
+}
+
+.chev {
+  display: inline-block;
+  transition: transform 0.15s;
+}
+.collapsed .chev {
+  transform: rotate(-90deg);
+}
+
+.title {
+  font-weight: 600;
+}
+.meta {
+  color: var(--fgColor-muted, #59636e);
+}
+
+.summary {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--fgColor-muted, #59636e);
+  white-space: nowrap;
+}
+
+.refresh .spin {
+  display: inline-block;
+}
+.refresh.busy .spin {
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- rows ---- */
+
+.collapsed .rows,
+.collapsed .note {
+  display: none;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  overflow-x: auto;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 20px 92px minmax(180px, 1fr) 100px 150px 210px;
+  align-items: center;
+  gap: 0 10px;
+  padding: 4px 12px 4px 7px;
+  border-left: 3px solid transparent;
+}
+.row:hover {
+  background: var(--bgColor-neutral-muted, rgba(129, 139, 152, 0.1));
+}
+.row.current {
+  border-left-color: var(--borderColor-accent-emphasis, #0969da);
+  background: var(--bgColor-accent-muted, rgba(84, 174, 255, 0.15));
+}
+.row.done > :not(.pos):not(.state) {
+  opacity: 0.6;
+}
+
+.pos {
+  text-align: right;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fgColor-muted, #59636e);
+}
+
+.pill {
+  justify-self: start;
+  padding: 0 8px;
+  border-radius: 2em;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--fgColor-onEmphasis, #ffffff);
+}
+.pill.open {
+  background: var(--bgColor-open-emphasis, #1f883d);
+}
+.pill.draft {
+  background: var(--bgColor-draft-emphasis, #59636e);
+}
+.pill.merged {
+  background: var(--bgColor-done-emphasis, #8250df);
+}
+.pill.closed {
+  background: var(--bgColor-closed-emphasis, #cf222e);
+}
+.pill.queued {
+  background: var(--bgColor-attention-emphasis, #9a6700);
+}
+
+.pr {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pr a {
+  color: var(--fgColor-default, #1f2328);
+  text-decoration: none;
+}
+.pr a:hover .t {
+  color: var(--fgColor-accent, #0969da);
+  text-decoration: underline;
+}
+.num {
+  color: var(--fgColor-muted, #59636e);
+  margin-right: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.current .t {
+  font-weight: 600;
+}
+
+.cell {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ok {
+  color: var(--fgColor-success, #1a7f37);
+}
+.bad {
+  color: var(--fgColor-danger, #d1242f);
+}
+.wait {
+  color: var(--fgColor-attention, #9a6700);
+}
+.muted {
+  color: var(--fgColor-muted, #59636e);
+}
+
+.base-row:hover {
+  background: none;
+}
+.base-dot {
+  text-align: right;
+  color: var(--fgColor-muted, #59636e);
+}
+.branch {
+  justify-self: start;
+  padding: 0 6px;
+  border-radius: 6px;
+  font: 12px/20px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--fgColor-accent, #0969da);
+  background: var(--bgColor-accent-muted, rgba(84, 174, 255, 0.15));
+}
+
+.note {
+  padding: 0 12px 8px 30px;
+  font-size: 12px;
+  color: var(--fgColor-muted, #59636e);
+}
+
+/* ---- error state ---- */
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.error .msg {
+  color: var(--fgColor-danger, #d1242f);
+}
+.btn {
+  border: 1px solid var(--borderColor-default, #d1d9e0);
+  border-radius: 6px;
+  background: var(--bgColor-default, #ffffff);
+  color: var(--fgColor-default, #1f2328);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 10px;
+}
+.btn:hover {
+  background: var(--bgColor-muted, #f6f8fa);
+}
+
+/* ---- hover card ---- */
+
+.has-card {
+  justify-self: start;
+  max-width: 100%;
+  margin: 0 -4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  cursor: default;
+}
+.has-card:hover,
+.has-card:focus-visible {
+  background: var(--bgColor-neutral-muted, rgba(129, 139, 152, 0.15));
+  outline: none;
+}
+
+/* Popover in the top layer: reset UA popover centering, position via JS. */
+.card {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: 360px;
+  min-width: 200px;
+  padding: 8px 12px;
+  border: 1px solid var(--borderColor-default, #d1d9e0);
+  border-radius: 8px;
+  background: var(--overlay-bgColor, var(--bgColor-default, #ffffff));
+  color: var(--fgColor-default, #1f2328);
+  box-shadow: var(--shadow-floating-small, 0 6px 12px -3px rgba(37, 41, 46, 0.12), 0 0 0 1px rgba(209, 217, 224, 0.5));
+  font: 12px/18px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+}
+.card-title {
+  font-weight: 600;
+}
+.card-heading {
+  margin-top: 6px;
+  font-weight: 600;
+  color: var(--fgColor-muted, #59636e);
+}
+.card ul {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+}
+.card li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card a {
+  color: var(--fgColor-default, #1f2328);
+  text-decoration: none;
+}
+.card a:hover {
+  color: var(--fgColor-accent, #0969da);
+  text-decoration: underline;
+}
+.card .card-link {
+  display: block;
+  margin-top: 6px;
+  color: var(--fgColor-accent, #0969da);
+}
+.card-hint {
+  margin-top: 4px;
+}
+
+a.title {
+  color: var(--fgColor-default, #1f2328);
+  text-decoration: none;
+}
+a.title:hover {
+  color: var(--fgColor-accent, #0969da);
+  text-decoration: underline;
+}
+
+/* "Review next" marker on the lowest unapproved PR. */
+.start.has-card {
+  display: inline-block;
+  margin: 0 8px 0 0;
+  padding: 0 6px;
+  border: 1px solid var(--borderColor-accent-emphasis, #0969da);
+  border-radius: 2em;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--fgColor-accent, #0969da);
+  vertical-align: 1px;
+}
